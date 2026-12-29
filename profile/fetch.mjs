@@ -39,22 +39,6 @@ for (let after = null, more = true; more;) {
   ({ hasNextPage: more, endCursor: after } = u.repositories.pageInfo);
 }
 
-// When each repo was starred. The Actions token cannot read this on other repos, so fall back to a public request without it.
-async function starDates(repo) {
-  const dates = [];
-  for (let page = 1; ; page++) {
-    const url = `https://api.github.com/repos/${login}/${repo}/stargazers?per_page=100&page=${page}`;
-    const get = auth => fetch(url, { headers: { accept: 'application/vnd.github.star+json', ...auth }, signal: AbortSignal.timeout(30000) });
-    let res = await get(token ? { authorization: `Bearer ${token}` } : {});
-    if (!res.ok && token) res = await get({});
-    if (!res.ok) throw new Error(`Star dates for ${repo}: GitHub answered ${res.status}`);
-    const list = await res.json();
-    dates.push(...list.map(x => x.starred_at.slice(0, 10)));
-    if (list.length < 100) return dates;
-  }
-}
-const stars = (await Promise.all(repos.filter(r => r.stargazerCount).map(r => starDates(r.name)))).flat().sort();
-
 const languages = {};
 for (const r of repos) for (const { size, node } of r.languages.edges) languages[node.name] = (languages[node.name] ?? 0) + size;
 
@@ -85,16 +69,22 @@ const LEVEL = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 
 const calendar = days(lc).map(d => ({ date: d.date, count: d.contributionCount, level: LEVEL[d.contributionLevel] }));
 const today = calendar.at(-1).date;
 
+// Star dates are kept in data/stars.json, because the Actions token may read star counts but not dates.
+// A star gained since the last run gets today's date; a lost one drops the newest date.
+const starFile = new URL('data/stars.json', dir), starCount = repos.reduce((n, r) => n + r.stargazerCount, 0);
+const starDates = JSON.parse(fs.readFileSync(starFile)).slice(0, starCount);
+while (starDates.length < starCount) starDates.push(today);
+fs.writeFileSync(starFile, JSON.stringify(starDates) + '\n');
+
 const data = {
   today, createdAt: user.createdAt.slice(0, 10), followers: user.followers.totalCount,
   commits, prs: prs.issueCount, issues: issues.issueCount,
-  stars: repos.reduce((n, r) => n + r.stargazerCount, 0), repoCount: repos.length,
+  stars: starCount, repoCount: repos.length,
   languages, years, calendar, commitLangs,
   lastYear: { commits: commitsIn(lc), repos: publicRepos(lc).length },
   longestEver: longest([...all].filter(([d]) => d <= today).map(([date, count]) => ({ date, count }))),
   repos: Object.fromEntries(repos.map(r => [r.name, { stars: r.stargazerCount, forks: r.forkCount, language: r.primaryLanguage?.name ?? null }])),
-  starDates: stars,
+  starDates,
 };
-fs.mkdirSync(new URL('data/', dir), { recursive: true });
 fs.writeFileSync(new URL('data/github.json', dir), JSON.stringify(data));
 console.log(`GitHub: ${data.commits} commits, ${data.prs} PRs, ${data.issues} issues, ${data.stars} stars, ${data.repoCount} repos, ${data.years.map(y => `${y.year}: ${y.total}`).join(', ')}`);
