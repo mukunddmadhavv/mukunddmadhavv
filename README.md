@@ -25,22 +25,22 @@
 <h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/h-stats-dark.svg"><img src="profile/cards/h-stats-light.svg" width="100%" alt="GitHub stats"></picture></h3>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49.2%" alt="GitHub stats. Commits: 507, PRs: 25, Issues: 19, Stars: 2, Repos: 19"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49.2%" alt="GitHub stats. Commits: 508, PRs: 26, Issues: 19, Stars: 2, Repos: 19"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49.2%" alt="Languages. JavaScript 42%, TypeScript 31%, Python 21%, CSS 3%, HTML 3%"></picture>
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-ring-dark.svg"><img src="profile/cards/streak-ring-light.svg" width="49.2%" alt="Streak. 1,670 contributions since Jul 27, 2025. Current streak 2 days. Longest streak 20 days, Dec 7, 2026 to Dec 26, 2026."></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/rank-dark.svg"><img src="profile/cards/rank-light.svg" width="49.2%" alt="GitHub rank C+. Total stars earned: 2. Commits (last year): 275. Pull requests: 25. Issues: 19. Contributed to (last year): 22. Rank C+, top 78%."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-ring-dark.svg"><img src="profile/cards/streak-ring-light.svg" width="49.2%" alt="Streak. 1,672 contributions since Jul 27, 2025. Current streak 2 days. Longest streak 20 days, Dec 7, 2026 to Dec 26, 2026."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/rank-dark.svg"><img src="profile/cards/rank-light.svg" width="49.2%" alt="GitHub rank C+. Total stars earned: 2. Commits (last year): 276. Pull requests: 26. Issues: 19. Contributed to (last year): 22. Rank C+, top 77%."></picture>
 </p>
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/langs-repo-dark.svg"><img src="profile/cards/langs-repo-light.svg" width="49.2%" alt="Top languages by repo. JavaScript 11 repos, HTML 2 repos, TypeScript 2 repos, Python 1 repos, Ruby 1 repos."></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/langs-commit-dark.svg"><img src="profile/cards/langs-commit-light.svg" width="49.2%" alt="Top languages by commit. JavaScript 347 commits, TypeScript 105 commits, HTML 29 commits, Ruby 10 commits, Python 4 commits."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/langs-commit-dark.svg"><img src="profile/cards/langs-commit-light.svg" width="49.2%" alt="Top languages by commit. JavaScript 347 commits, TypeScript 105 commits, HTML 30 commits, Ruby 10 commits, Python 4 commits."></picture>
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg"><img src="profile/cards/activity-light.svg" width="100%" alt="Activity. 1,198 contributions in the last year, 19 public repos, on GitHub since Jul 27, 2025. Busiest week: 84 contributions."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg"><img src="profile/cards/activity-light.svg" width="100%" alt="Activity. 1,200 contributions in the last year, 19 public repos, on GitHub since Jul 27, 2025. Busiest week: 84 contributions."></picture>
 </p>
 
 <h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/h-repos-dark.svg"><img src="profile/cards/h-repos-light.svg" width="100%" alt="Top repositories"></picture></h3>
@@ -57,11 +57,11 @@
 <h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/h-contributions-dark.svg"><img src="profile/cards/h-contributions-light.svg" width="100%" alt="Contributions"></picture></h3>
 
 <p align="center">
-<a href="https://github.com/mukunddmadhavv"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contributions in the last year. 1,198 contributions in the last year. Current streak 2 days. Longest streak this year 20 days, Dec 7, 2026 to Dec 26, 2026."></picture></a>
+<a href="https://github.com/mukunddmadhavv"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contributions in the last year. 1,200 contributions in the last year. Current streak 2 days. Longest streak this year 20 days, Dec 7, 2026 to Dec 26, 2026."></picture></a>
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/summary-dark.svg"><img src="profile/cards/summary-light.svg" width="100%" alt="All-time summary. 1,670 contributions since 2025: 2025 472, 2026 1,198. Longest streak 20 days. 3 followers."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/summary-dark.svg"><img src="profile/cards/summary-light.svg" width="100%" alt="All-time summary. 1,672 contributions since 2025: 2025 472, 2026 1,200. Longest streak 20 days. 3 followers."></picture>
 </p>
 
 <h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/h-stars-dark.svg"><img src="profile/cards/h-stars-light.svg" width="100%" alt="Stars &amp; trophies"></picture></h3>
@@ -71,7 +71,7 @@
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/trophies-dark.svg"><img src="profile/cards/trophies-light.svg" width="100%" alt="Trophies. Commits 507, level 5 of 6. Contributions 1,670, level 6 of 6. Stars 2, level 1 of 6. Repos 19, level 2 of 6. Followers 3, level 1 of 6. Streak 20, level 4 of 6. Pull requests 25, level 2 of 6. Issues 19, level 2 of 6. Levels start at 1, 10, 50, 100, 500 and 1,000 (streak: 1, 3, 7, 14, 30 and 100 days)."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/trophies-dark.svg"><img src="profile/cards/trophies-light.svg" width="100%" alt="Trophies. Commits 508, level 5 of 6. Contributions 1,672, level 6 of 6. Stars 2, level 1 of 6. Repos 19, level 2 of 6. Followers 3, level 1 of 6. Streak 20, level 4 of 6. Pull requests 26, level 2 of 6. Issues 19, level 2 of 6. Levels start at 1, 10, 50, 100, 500 and 1,000 (streak: 1, 3, 7, 14, 30 and 100 days)."></picture>
 </p>
 
 <h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/h-stack-dark.svg"><img src="profile/cards/h-stack-light.svg" width="100%" alt="Tech stack"></picture></h3>
