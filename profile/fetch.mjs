@@ -34,11 +34,27 @@ for (let after = null, more = true; more;) {
   const { user: u } = await gql(`query($login:String!,$after:String){user(login:$login){
     repositories(first:50,after:$after,privacy:PUBLIC,ownerAffiliations:OWNER,isFork:false){
       pageInfo{hasNextPage endCursor}
-      nodes{name stargazerCount forkCount primaryLanguage{name} languages(first:20){edges{size node{name}}}
-        stargazers(first:100,orderBy:{field:STARRED_AT,direction:ASC}){edges{starredAt}}}}}}`, { login, after });
+      nodes{name stargazerCount forkCount primaryLanguage{name} languages(first:20){edges{size node{name}}}}}}}`, { login, after });
   repos.push(...u.repositories.nodes);
   ({ hasNextPage: more, endCursor: after } = u.repositories.pageInfo);
 }
+
+// When each repo was starred. The Actions token cannot read this on other repos, so fall back to a public request without it.
+async function starDates(repo) {
+  const dates = [];
+  for (let page = 1; ; page++) {
+    const url = `https://api.github.com/repos/${login}/${repo}/stargazers?per_page=100&page=${page}`;
+    const get = auth => fetch(url, { headers: { accept: 'application/vnd.github.star+json', ...auth }, signal: AbortSignal.timeout(30000) });
+    let res = await get(token ? { authorization: `Bearer ${token}` } : {});
+    if (!res.ok && token) res = await get({});
+    if (!res.ok) throw new Error(`Star dates for ${repo}: GitHub answered ${res.status}`);
+    const list = await res.json();
+    dates.push(...list.map(x => x.starred_at.slice(0, 10)));
+    if (list.length < 100) return dates;
+  }
+}
+const stars = (await Promise.all(repos.filter(r => r.stargazerCount).map(r => starDates(r.name)))).flat().sort();
+
 const languages = {};
 for (const r of repos) for (const { size, node } of r.languages.edges) languages[node.name] = (languages[node.name] ?? 0) + size;
 
@@ -77,7 +93,7 @@ const data = {
   lastYear: { commits: commitsIn(lc), repos: publicRepos(lc).length },
   longestEver: longest([...all].filter(([d]) => d <= today).map(([date, count]) => ({ date, count }))),
   repos: Object.fromEntries(repos.map(r => [r.name, { stars: r.stargazerCount, forks: r.forkCount, language: r.primaryLanguage?.name ?? null }])),
-  starDates: repos.flatMap(r => r.stargazers.edges.map(e => e.starredAt.slice(0, 10))).sort(),
+  starDates: stars,
 };
 fs.mkdirSync(new URL('data/', dir), { recursive: true });
 fs.writeFileSync(new URL('data/github.json', dir), JSON.stringify(data));
