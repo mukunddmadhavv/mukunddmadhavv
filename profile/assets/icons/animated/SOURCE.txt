@@ -1,1 +1,0 @@
-Animated icons from https://github.com/qkrdmstlr3/techstack-generator (static/), MIT license (see LICENSE).

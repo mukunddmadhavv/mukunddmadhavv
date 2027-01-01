@@ -1,46 +1,20 @@
 {
   "username": "mukunddmadhavv",
-  "repo": "mukunddmadhavv/mukunddmadhavv",
   "name": "Mukund Madhav",
   "website": "https://mukundmadhav.in",
   "palette": "emerald",
-  "border": false,
   "header": {
     "line": "MUKUND MADHAV",
-    "role": "I like building things that feel alive.",
-    "detail": "mukundmadhav.in"
-  },
-  "about": {
-    "prompt": "~/mukund $ cat about.md",
-    "lines": [
-      "Obsessed with making AI actually useful, not just cool demos.",
-      "When I'm not coding, I'm probably breaking something trying to make it better.",
-      "Away from the keyboard: cricket and trekking."
-    ],
-    "facts": [
-      ["now", "working at guahva.com"],
-      ["before", "co-founded trypitch.co"]
-    ]
+    "role": ["I like building things", "that feel alive."],
+    "now": "working at guahva.com"
   },
   "connect": [
-    { "name": "Website", "handle": "mukundmadhav.in", "icon": "globe", "url": "https://mukundmadhav.in" },
-    { "name": "LinkedIn", "handle": "Mukund Madhav", "icon": "linkedin", "url": "https://www.linkedin.com/in/mukund-madhav-tiwari" },
-    { "name": "X", "handle": "@mukunddmadhavv", "icon": "x", "url": "https://x.com/mukunddmadhavv" },
-    { "name": "LeetCode", "handle": "mukunddmadhavv", "icon": "leetcode", "url": "https://leetcode.com/mukunddmadhavv" },
-    { "name": "Email", "handle": "mukunddmadhavv", "icon": "mail", "url": "mailto:mukunddmadhavv@gmail.com" }
+    { "name": "Website", "icon": "globe", "url": "https://mukundmadhav.in" },
+    { "name": "LinkedIn", "icon": "linkedin", "url": "https://www.linkedin.com/in/mukund-madhav-tiwari" },
+    { "name": "X", "icon": "x", "url": "https://x.com/mukunddmadhavv" },
+    { "name": "LeetCode", "icon": "leetcode", "url": "https://leetcode.com/mukunddmadhavv" },
+    { "name": "Email", "icon": "mail", "url": "mailto:mukunddmadhavv@gmail.com" }
   ],
-  "repos": [
-    { "name": "unisalon", "text": "Salon and barbershop discovery and booking platform for India." },
-    { "name": "ghost", "text": "AI agent smart wallet on Solana, with trust rules for AI payments." },
-    { "name": "peblo", "text": "A mini streaming platform: CMS, publish job and viewer UI." },
-    { "name": "encrypt", "text": "WhatsApp alerts: AI pings you only when a message matters." },
-    { "name": "readme-generator", "text": "Generates a README from any public GitHub repo with Gemini." },
-    { "name": "letmewrite", "text": "A website for writing up assignments." }
-  ],
-  "stack": [
-    [{ "label": "Frontend", "tools": ["React", "TypeScript", "JavaScript", "Tailwind", "Vite", "Framer Motion", "HTML", "CSS"] }],
-    [{ "label": "Backend", "tools": ["Node.js", "Express", "Bun", "FastAPI"] }, { "label": "Database", "tools": ["PostgreSQL", "Supabase", "Prisma", "MongoDB"] }],
-    [{ "label": "Languages and chain", "tools": ["Python", "Rust", "Solana"] }, { "label": "AI and media", "tools": ["OpenAI", "Gemini", "ElevenLabs", "FFmpeg"] }],
-    [{ "label": "Infra and deploy", "tools": ["Docker", "Turborepo", "Vercel", "Netlify", "Render", "Cloudflare"] }]
-  ]
+  "featured": { "repo": "hormuz-labs/agentshot", "text": "Open-source AI video editor" },
+  "stack": ["TypeScript", "JavaScript", "React", "Tailwind", "Node.js", "Bun", "Python", "FastAPI", "Rust", "Solana", "PostgreSQL", "Docker"]
 }
