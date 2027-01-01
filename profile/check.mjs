@@ -1,6 +1,6 @@
 // Checks the rendered cards before they are committed.
 // 1. Every SVG parses as an image, has a <title>, and uses no script, hover, or outside resources.
-// 2. Every local file the README points to exists, and every config repo is a public repo.
+// 2. Every local file the README points to exists.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,8 +21,6 @@ await Promise.all(files.map(async f => {
 }));
 const readme = fs.readFileSync(path.join(REPO, 'README.md'), 'utf8');
 for (const [, p] of readme.matchAll(/(?:src|srcset)="(profile\/[^"]+)"/g)) if (!fs.existsSync(path.join(REPO, p))) problems.push(`README.md: ${p} is missing`);
-const { repos } = read('data/github.json');
-for (const r of read('config.json').repos) if (!repos[r.name]) problems.push(`config.json: ${r.name} is not one of your public repos`);
 
 if (problems.length) { console.log(problems.join('\n')); process.exit(1); }
 console.log(`All good: ${files.length} SVG files, every README file exists.`);

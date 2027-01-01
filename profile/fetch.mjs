@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { longest } from './lib.mjs';
 
 const dir = new URL('./', import.meta.url);
-const login = JSON.parse(fs.readFileSync(new URL('config.json', dir))).username;
+const { username: login, featured: { repo: featured } } = JSON.parse(fs.readFileSync(new URL('config.json', dir)));
 const token = process.env.GITHUB_TOKEN;
 
 async function gql(query, variables = {}) {
@@ -23,10 +23,9 @@ async function gql(query, variables = {}) {
   return json.data;
 }
 
-const { user, prs, issues } = await gql(`query($login:String!,$prs:String!,$issues:String!){
-  user(login:$login){createdAt followers{totalCount} contributionsCollection{contributionYears}}
-  prs:search(type:ISSUE,query:$prs){issueCount} issues:search(type:ISSUE,query:$issues){issueCount}}`,
-  { login, prs: `author:${login} is:pr is:public`, issues: `author:${login} is:issue is:public` });
+const { user, prs } = await gql(`query($login:String!,$prs:String!){
+  user(login:$login){contributionsCollection{contributionYears}} prs:search(type:ISSUE,query:$prs){issueCount}}`,
+  { login, prs: `author:${login} is:pr is:public` });
 
 // Public, non-fork repos only.
 const repos = [];
@@ -34,7 +33,7 @@ for (let after = null, more = true; more;) {
   const { user: u } = await gql(`query($login:String!,$after:String){user(login:$login){
     repositories(first:50,after:$after,privacy:PUBLIC,ownerAffiliations:OWNER,isFork:false){
       pageInfo{hasNextPage endCursor}
-      nodes{name stargazerCount forkCount primaryLanguage{name} languages(first:20){edges{size node{name}}}}}}}`, { login, after });
+      nodes{stargazerCount languages(first:20){edges{size node{name}}}}}}}`, { login, after });
   repos.push(...u.repositories.nodes);
   ({ hasNextPage: more, endCursor: after } = u.repositories.pageInfo);
 }
@@ -44,12 +43,11 @@ for (const r of repos) for (const { size, node } of r.languages.edges) languages
 
 // One calendar per year for the totals and the all-time streak, plus the rolling last year for the graph.
 const FIELDS = `contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}
-  commitContributionsByRepository(maxRepositories:100){repository{isPrivate primaryLanguage{name}} contributions{totalCount}}
-  totalPullRequestContributions totalIssueContributions`;
+  commitContributionsByRepository(maxRepositories:100){repository{isPrivate} contributions{totalCount}}`;
 const days = c => c.contributionCalendar.weeks.flatMap(w => w.contributionDays);
 const publicRepos = c => c.commitContributionsByRepository.filter(r => !r.repository.isPrivate);
 const commitsIn = c => publicRepos(c).reduce((n, r) => n + r.contributions.totalCount, 0);
-const years = [], all = new Map(), commitLangs = {};
+const years = [], all = new Map();
 let commits = 0;
 for (const year of [...user.contributionsCollection.contributionYears].sort()) {
   const { user: u } = await gql(`query($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){contributionsCollection(from:$from,to:$to){${FIELDS}}}}`,
@@ -57,10 +55,6 @@ for (const year of [...user.contributionsCollection.contributionYears].sort()) {
   const c = u.contributionsCollection;
   years.push({ year, total: c.contributionCalendar.totalContributions });
   commits += commitsIn(c);
-  for (const r of publicRepos(c)) {
-    const lang = r.repository.primaryLanguage?.name ?? 'Other';
-    commitLangs[lang] = (commitLangs[lang] ?? 0) + r.contributions.totalCount;
-  }
   for (const d of days(c)) if (d.date.startsWith(String(year))) all.set(d.date, d.contributionCount);
 }
 const { user: last } = await gql(`query($login:String!){user(login:$login){contributionsCollection{${FIELDS}}}}`, { login });
@@ -69,22 +63,21 @@ const LEVEL = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 
 const calendar = days(lc).map(d => ({ date: d.date, count: d.contributionCount, level: LEVEL[d.contributionLevel] }));
 const today = calendar.at(-1).date;
 
-// Star dates are kept in data/stars.json, because the Actions token may read star counts but not dates.
-// A star gained since the last run gets today's date; a lost one drops the newest date.
-const starFile = new URL('data/stars.json', dir), starCount = repos.reduce((n, r) => n + r.stargazerCount, 0);
-const starDates = JSON.parse(fs.readFileSync(starFile)).slice(0, starCount);
-while (starDates.length < starCount) starDates.push(today);
-fs.writeFileSync(starFile, JSON.stringify(starDates) + '\n');
+// The featured project: its stars and this user's merged pull requests.
+const { repository, search } = await gql(`query($owner:String!,$name:String!,$prs:String!){
+  repository(owner:$owner,name:$name){stargazerCount} search(type:ISSUE,query:$prs){issueCount}}`,
+  { owner: featured.split('/')[0], name: featured.split('/')[1], prs: `repo:${featured} author:${login} is:pr is:merged` });
+
+// Days in a row up to today; today may still be empty.
+const past = [...all].filter(([d]) => d <= today).map(([date, count]) => ({ date, count }));
+let end = past.length - (past.at(-1).count ? 0 : 1), currentStreak = 0;
+while (end - currentStreak > 0 && past[end - currentStreak - 1].count) currentStreak++;
 
 const data = {
-  today, createdAt: user.createdAt.slice(0, 10), followers: user.followers.totalCount,
-  commits, prs: prs.issueCount, issues: issues.issueCount,
-  stars: starCount, repoCount: repos.length,
-  languages, years, calendar, commitLangs,
-  lastYear: { commits: commitsIn(lc), repos: publicRepos(lc).length },
-  longestEver: longest([...all].filter(([d]) => d <= today).map(([date, count]) => ({ date, count }))),
-  repos: Object.fromEntries(repos.map(r => [r.name, { stars: r.stargazerCount, forks: r.forkCount, language: r.primaryLanguage?.name ?? null }])),
-  starDates,
+  commits, prs: prs.issueCount, stars: repos.reduce((n, r) => n + r.stargazerCount, 0),
+  currentStreak, longestStreak: longest(past).days,
+  languages, years, calendar,
+  featured: { stars: repository.stargazerCount, prs: search.issueCount },
 };
 fs.writeFileSync(new URL('data/github.json', dir), JSON.stringify(data));
-console.log(`GitHub: ${data.commits} commits, ${data.prs} PRs, ${data.issues} issues, ${data.stars} stars, ${data.repoCount} repos, ${data.years.map(y => `${y.year}: ${y.total}`).join(', ')}`);
+console.log(`GitHub: ${data.commits} commits, ${data.prs} PRs, ${data.stars} stars, streak ${currentStreak}, ${years.map(y => `${y.year}: ${y.total}`).join(', ')}. ${featured}: ${data.featured.prs} merged PRs, ${data.featured.stars} stars.`);

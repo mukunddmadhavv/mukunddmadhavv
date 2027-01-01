@@ -10,11 +10,11 @@ npm run render   # cards/ and ../README.md
 npm run check
 ```
 
-- Links, repos, tech stack and text are in `config.json`.
-- Section order is at the end of `render.mjs`.
+- Links, featured repo, tech stack and text are in `config.json`.
+- The cards are drawn in `cards.mjs`; each has a wide and a phone version. Keep the wide ones under about 350 px in total,
+  so the profile and its pinned repos fit one screen.
 - `../README.md` is generated, so edits made there are overwritten.
 
 `.github/workflows/profile-cards.yml` runs the same steps once a day.
 
 Adapted from [KenanGain/KenanGain](https://github.com/KenanGain/KenanGain).
-Animated logos are from techstack-generator (MIT, see `assets/icons/animated/LICENSE`).

@@ -14,21 +14,12 @@ export const PALETTES = {
     light: { name: 'light', bg: '#FFFFFF', border: '#D0D7DE', text: '#1F2328', sub: '#59636E', lv: ['#EBEDF0', '#9BE9A8', '#40C463', '#30A14E', '#216E39'], ink: '#1A7F37', shades: ['#2DA44E', '#1A7F37', '#216E39', '#0F5323'], badge: '2EA043' },
   },
 };
-// Card style switches. border: the thin outline around every card (config.border, or --no-border to try without).
-export const STYLE = { border: true };
-
 export const THEMES = { light: {}, dark: {} };
 export function usePalette(name) {
   if (!PALETTES[name]) throw new Error(`Unknown palette "${name}". Use one of: ${Object.keys(PALETTES).join(', ')}`);
   for (const t of ['light', 'dark']) { for (const k of Object.keys(THEMES[t])) delete THEMES[t][k]; Object.assign(THEMES[t], PALETTES[name][t]); }
 }
 usePalette('emerald');
-
-// Card widths. On the profile the README is 838 px wide; cards sit side by side with a 4 px gap.
-export const SIZE = { full: 1280, half: 637, third: 422, quarter: 315, fifth: 252 };
-// README widths as percentages of the column, so a row keeps its columns at any window width (GitHub keeps width="49%").
-// Each leaves room for the space GitHub puts between two inline images.
-export const DISPLAY = { full: '100%', half: '49.2%', third: '32.2%', quarter: '24%', fifth: '18.9%' };
 
 export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const fmt = n => typeof n === 'number' ? n.toLocaleString('en-US') : String(n);
@@ -51,69 +42,27 @@ async function fontFace(weight, chars) {
   return fontCache.get(key);
 }
 
-const CYCLE = 14; // seconds: build, hold, clear, build again
-const KEYFRAMES = {
-  pop: `@keyframes pop{0%{opacity:0;transform:scale(.2)}2.4%{opacity:1;transform:scale(1.18)}4%{transform:scale(1)}93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(.2)}}`,
-  show: `@keyframes show{0%{opacity:0}3%,93%{opacity:1}97%,100%{opacity:0}}`,
-  rise: `@keyframes rise{0%{opacity:0;transform:translateY(8px)}4%{opacity:1;transform:none}93%{opacity:1;transform:none}97%,100%{opacity:0}}`,
-  drop: `@keyframes drop{0%{opacity:0;transform:translateY(-60px)}4%{opacity:1;transform:translateY(3px)}5%,93%{opacity:1;transform:none}97%,100%{opacity:0}}`,
-  hide: `@keyframes hide{0%{opacity:1}3%,95%{opacity:0}98%,100%{opacity:1}}`,
-  flip: `@keyframes flip{0%{opacity:0;transform:scaleX(0)}3%{opacity:1;transform:scaleX(1.06)}4%,93%{opacity:1;transform:scaleX(1)}97%,100%{opacity:0;transform:scaleX(0)}}`,
-  grow: `@keyframes grow{0%{transform:scaleX(0)}8%,93%{transform:scaleX(1)}97%,100%{transform:scaleX(0)}}`,
-  growy: `@keyframes growy{0%{transform:scaleY(0)}6%,93%{transform:scaleY(1)}97%,100%{transform:scaleY(0)}}`,
-  sweep: `@keyframes sweep{0%,30%{transform:translateX(-300px)}42%{transform:translateX(1100px)}43%,100%{transform:translateX(1100px)}}`,
-  once: `@keyframes once{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}`,
-  blink: `@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}`,
-  bob: `@keyframes bob{0%,14%,100%{transform:none}5%{transform:translateY(-7px) scale(1.16)}9%{transform:translateY(1px) scale(.96)}}`,
-  eq: `@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}`,
-};
-
-// One card. Draw with the helpers, then call svg() for the file.
+// One card. Draw with the helpers, then call svg() for the file. The background stays clear, so it suits every GitHub theme.
 export class Card {
-  constructor(theme, w, h, { title, desc, frame = true, sample = false } = {}) {
-    Object.assign(this, { T: THEMES[theme], w, h, title, desc, frame, sample });
-    this.parts = []; this.defs = []; this.chars = { 400: new Set(), 700: new Set() };
-    this.delays = new Map(); this.anims = new Set(); this.extraCss = [];
+  constructor(theme, w, h, { title, desc } = {}) {
+    Object.assign(this, { T: THEMES[theme], w, h, title, desc });
+    this.parts = []; this.defs = []; this.chars = { 400: new Set(), 700: new Set() }; this.delays = new Map();
   }
   add(...s) { this.parts.push(...s); return this; }
 
-  // Animation class for a delay in seconds. kind is a key of KEYFRAMES.
-  anim(kind, delay = 0, { origin = 'center', duration = CYCLE, count = 'infinite', timing = 'ease-out' } = {}) {
-    this.anims.add(kind);
-    const key = `${kind}|${delay.toFixed(2)}|${origin}|${duration}|${count}|${timing}`;
-    if (!this.delays.has(key)) {
-      const cls = `a${this.delays.size.toString(36)}`;
-      this.delays.set(key, cls);
-      this.extraCss.push(`.${cls}{animation:${kind} ${duration}s ${timing} ${delay.toFixed(2)}s ${count} backwards;transform-box:fill-box;transform-origin:${origin}}`);
-    }
+  // Class that pops a shape in once, after a delay in seconds.
+  once(delay) {
+    const key = delay.toFixed(2);
+    if (!this.delays.has(key)) this.delays.set(key, `a${this.delays.size.toString(36)}`);
     return this.delays.get(key);
   }
+  tile(x, y, w, h) { return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${this.T.lv[0]}"/>`; }
 
   text(x, y, s, { size = 20, weight = 400, fill = this.T.text, anchor = 'start', cls = '', opacity, spacing } = {}) {
     for (const c of String(s)) this.chars[weight].add(c);
     const extra = [anchor !== 'start' && `text-anchor="${anchor}"`, weight !== 400 && `font-weight="${weight}"`, cls && `class="${cls}"`,
       opacity != null && `opacity="${opacity}"`, spacing && `letter-spacing="${spacing}"`].filter(Boolean).join(' ');
     return `<text x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" font-size="${size}" fill="${fill}"${extra ? ' ' + extra : ''}>${esc(s)}</text>`;
-  }
-  // Text cut to a width, with an ellipsis.
-  fit(x, y, s, width, opts = {}) {
-    const size = opts.size ?? 20, max = Math.floor(width / (size * 0.6));
-    const str = [...String(s)].length > max ? [...String(s)].slice(0, max - 1).join('') + '…' : s;
-    return this.text(x, y, str, opts);
-  }
-  // Wrap text into lines that fit a width.
-  wrap(s, width, size) {
-    const max = Math.floor(width / (size * 0.6)), lines = [];
-    let line = '';
-    for (const word of String(s).split(/\s+/)) {
-      if ((line + ' ' + word).trim().length > max && line) { lines.push(line); line = word; }
-      else line = (line + ' ' + word).trim();
-    }
-    if (line) lines.push(line);
-    return lines;
-  }
-  sq(x, y, s, fill, { r = s * 0.2, cls = '' } = {}) {
-    return `<rect x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" width="${+s.toFixed(2)}" height="${+s.toFixed(2)}" rx="${+r.toFixed(2)}" fill="${fill}"${cls ? ` class="${cls}"` : ''}/>`;
   }
   // Many squares of one colour as one path (much lighter than separate rects).
   squares(cells, s, fill, { cls = '', r = s * 0.2 } = {}) {
@@ -124,29 +73,19 @@ export class Card {
     const stroke = k ? ` stroke="${fill}" stroke-width="${+(2 * k).toFixed(2)}" stroke-linejoin="round"` : '';
     return `<path d="${d}" fill="${fill}"${stroke}${cls ? ` class="${cls}"` : ''}/>`;
   }
-  icon(name, x, y, size, fill = this.T.text) {
-    return iconSvg(name, x, y, size, fill);
-  }
-  sampleLabel() {
-    if (!this.sample) return '';
-    const label = 'Sample data', w = textWidth(label, 15) + 20;
-    return `<rect x="${this.w - w - 16}" y="14" width="${w}" height="26" rx="6" fill="${this.T.lv[1]}"/>` + this.text(this.w - w / 2 - 16, 32, label, { size: 15, anchor: 'middle', fill: this.T.text });
-  }
-
   async svg() {
     const { T, w, h } = this;
     const faces = await Promise.all([400, 700].filter(k => this.chars[k].size).map(k => fontFace(k, [...this.chars[k]].join(''))));
     const css = [
       ...faces,
       `text{font-family:J,ui-monospace,Consolas,monospace}`,
-      ...[...this.anims].map(k => KEYFRAMES[k]),
-      ...this.extraCss,
+      ...(this.delays.size ? ['@keyframes once{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}'] : []),
+      ...[...this.delays].map(([d, cls]) => `.${cls}{animation:once .4s ease-out ${d}s backwards;transform-box:fill-box;transform-origin:center}`),
       `@media (prefers-reduced-motion:reduce){*{animation:none!important}}`,
     ].join('');
-    const frame = this.frame ? `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="16" fill="${T.bg}"${STYLE.border ? ` stroke="${T.border}" stroke-width="2"` : ''}/>` : '';
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="t">` +
       `<title id="t">${esc(this.title)}</title>${this.desc ? `<desc>${esc(this.desc)}</desc>` : ''}` +
-      `<style>${css}</style>${this.defs.length ? `<defs>${this.defs.join('')}</defs>` : ''}${frame}${this.parts.join('')}${this.sampleLabel()}</svg>`;
+      `<style>${css}</style>${this.defs.length ? `<defs>${this.defs.join('')}</defs>` : ''}${this.parts.join('')}</svg>`;
   }
 }
 
@@ -196,48 +135,6 @@ const LINE = {
 };
 const LETTERS = { linkedin: 'in' };
 
-// Animated logos (CSS-only SVGs from techstack-generator, MIT; see assets/icons/animated/SOURCE.txt).
-const ANIMATED = { AWS: 'aws', Django: 'django', Docker: 'docker', JavaScript: 'js', Kubernetes: 'kubernetes', MySQL: 'mysql', Python: 'python', React: 'react', TypeScript: 'ts', GCP: 'gcp' };
-const animatedCache = new Map();
-// The icon's SVG is copied into the card (not linked as a nested image: browsers do not run animations inside nested images).
-// Its ids, classes and animation names get a prefix so several icons can share one card.
-function inlineAnimated(file, theme) {
-  const key = file + theme.name + theme.text;
-  if (animatedCache.has(key)) return animatedCache.get(key);
-  let svg = fs.readFileSync(path.join(HERE, 'assets/icons/animated', `${file}.svg`), 'utf8').replace(/\r\n/g, '\n')
-    .replace(/<!--[\s\S]*?-->/g, '').replace(/<title>[\s\S]*?<\/title>/g, '')
-    .replace(/<def>/g, '<defs>').replace(/<\/def>/g, '</defs>') // react-icon.svg says <def>
-    // Editor leftovers (Inkscape) need namespaces the card does not declare.
-    .replace(/<(sodipodi|inkscape):[\w-]+\b[^>]*\/>/g, '').replace(/<(sodipodi|inkscape):([\w-]+)\b[\s\S]*?<\/\1:\2>/g, '')
-    .replace(/<metadata[\s\S]*?<\/metadata>/g, '').replace(/\s(sodipodi|inkscape|xml):[\w-]+="[^"]*"/g, '');
-  const p = `i${file}-`;
-  const ids = [...svg.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
-  const classes = [...new Set([...svg.matchAll(/\sclass="([^"]+)"/g)].flatMap(m => m[1].split(/\s+/)))];
-  const frames = [...svg.matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1]);
-  const re = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  svg = svg.replace(/#[\w-]+\s*\{[^}]*position:\s*absolute[^}]*\}/g, '').replace(/\.splash-screen-container\s*\{[^}]*\}/g, '');
-  for (const id of ids.sort((x, y) => y.length - x.length)) svg = svg
-    .replace(new RegExp(`(\\sid=")${re(id)}"`, 'g'), `$1${p}${id}"`)
-    .replace(new RegExp(`#${re(id)}(?![\\w-])`, 'g'), `#${p}${id}`);
-  for (const cl of classes.sort((x, y) => y.length - x.length)) svg = svg
-    .replace(new RegExp(`(?<![\\w-])\\.${re(cl)}(?![\\w-])`, 'g'), `.${p}${cl}`)
-    .replace(/\sclass="([^"]+)"/g, (m, v) => ` class="${v.split(/\s+/).map(c => c === cl ? p + cl : c).join(' ')}"`);
-  for (const k of frames) svg = svg.replace(new RegExp(`(?<![\\w-])${re(k)}(?![\\w-])`, 'g'), p + k);
-  // Dark parts of a logo (AWS's text) would vanish on a dark card: give them the card's text colour.
-  if (theme.name === 'dark') svg = svg.replace(/#252f3e/gi, theme.text);
-  // Keep the viewBox; position and size come from the card.
-  const open = svg.match(/<svg\b[^>]*>/)[0], viewBox = open.match(/viewBox="([^"]+)"/)[1];
-  const body = svg.slice(svg.indexOf(open) + open.length, svg.lastIndexOf('</svg>')).replace(/\s{2,}/g, ' ');
-  animatedCache.set(key, { viewBox, body });
-  return animatedCache.get(key);
-}
-export function animatedIcon(name, x, y, size, theme) {
-  const file = ANIMATED[name];
-  if (!file) return null;
-  const { viewBox, body } = inlineAnimated(file, theme);
-  return `<svg x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" width="${size}" height="${size}" viewBox="${viewBox}" overflow="visible">${body}</svg>`;
-}
-
 // Brand colours for logos that simple-icons has no colour for (or a colour we replace).
 const BRAND = { linkedin: '#0A66C2', globe: null, mail: null, star: '#39D353' };
 const siFor = name => { const slug = SI[name] ?? name.toLowerCase(); return icons['si' + slug[0].toUpperCase() + slug.slice(1)]; };
@@ -278,9 +175,6 @@ export function drawIcon(card, name, x, y, size, fill = card.T.text) {
   return `<rect x="${x + size * 0.04}" y="${y + size * 0.04}" width="${size * 0.92}" height="${size * 0.92}" rx="${size * 0.2}" fill="none" stroke="${fill}" stroke-width="${size / 14}"/>` +
     card.text(x + size / 2, y + size / 2 + fs * 0.36, r.letters, { size: fs, weight: 700, anchor: 'middle', fill });
 }
-
-// GitHub's colour for a few languages, used only as a small dot.
-export const LANG_COLOR = { Ruby: '#701516', Rust: '#DEA584', Python: '#3572A5', TypeScript: '#3178C6', JavaScript: '#F1E05A', HTML: '#E34C26', CSS: '#663399', Dart: '#00B4AB', 'Jupyter Notebook': '#DA5B0B', Java: '#B07219', C: '#555555', HCL: '#844FBA', Cuda: '#3A4E3A' };
 
 // Longest run of days with at least one contribution.
 export function longest(days) {
