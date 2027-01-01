@@ -79,5 +79,6 @@ const data = {
   languages, years, calendar,
   featured: { stars: repository.stargazerCount, prs: search.issueCount },
 };
+fs.mkdirSync(new URL('data/', dir), { recursive: true });
 fs.writeFileSync(new URL('data/github.json', dir), JSON.stringify(data));
 console.log(`GitHub: ${data.commits} commits, ${data.prs} PRs, ${data.stars} stars, streak ${currentStreak}, ${years.map(y => `${y.year}: ${y.total}`).join(', ')}. ${featured}: ${data.featured.prs} merged PRs, ${data.featured.stars} stars.`);
