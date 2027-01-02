@@ -50,7 +50,7 @@ export class Card {
   }
   add(...s) { this.parts.push(...s); return this; }
 
-  // Class that pops a shape in once, after a delay in seconds.
+  // Class that brightens a shape once, after a delay in seconds.
   once(delay) {
     const key = delay.toFixed(2);
     if (!this.delays.has(key)) this.delays.set(key, `a${this.delays.size.toString(36)}`);
@@ -79,8 +79,8 @@ export class Card {
     const css = [
       ...faces,
       `text{font-family:J,ui-monospace,Consolas,monospace}`,
-      ...(this.delays.size ? ['@keyframes once{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}'] : []),
-      ...[...this.delays].map(([d, cls]) => `.${cls}{animation:once .4s ease-out ${d}s backwards;transform-box:fill-box;transform-origin:center}`),
+      ...(this.delays.size ? ['@keyframes once{0%{opacity:.45}100%{opacity:1}}'] : []),
+      ...[...this.delays].map(([d, cls]) => `.${cls}{animation:once .4s ease-out ${d}s backwards}`),
       `@media (prefers-reduced-motion:reduce){*{animation:none!important}}`,
     ].join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="t">` +
