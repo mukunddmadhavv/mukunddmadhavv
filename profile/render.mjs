@@ -14,11 +14,11 @@ usePalette(config.palette);
 
 // [name, (theme, phone) => Card, width in the README, link]
 const jobs = [
-  ['header', (t, p) => cards.header(t, ctx, p), '100%', config.website],
-  ...config.connect.map((item, i, all) => [`connect-${item.icon}`, (t, p) => cards.connect(t, item, i, all.length, p), `${100 / all.length}%`, item.url]),
-  ['stats', (t, p) => cards.stats(t, ctx, p), '100%', `https://github.com/${config.username}?tab=repositories`],
+  ['name', (t, p) => cards.header(t, ctx, p), '100%', config.website],
+  ...config.connect.map((item, i, all) => [`link-${item.icon}`, (t, p) => cards.connect(t, item, i, all.length, p), `${100 / all.length}%`, item.url]),
+  ['numbers', (t, p) => cards.stats(t, ctx, p), '100%', `https://github.com/${config.username}?tab=repositories`],
   ['featured', (t, p) => cards.featured(t, ctx, p), '100%', `https://github.com/${config.featured.repo}`],
-  ['stack', (t, p) => cards.stack(t, ctx, p), '100%'],
+  ['tools', (t, p) => cards.stack(t, ctx, p), '100%'],
 ];
 fs.rmSync(CARDS, { recursive: true, force: true });
 fs.mkdirSync(CARDS, { recursive: true });

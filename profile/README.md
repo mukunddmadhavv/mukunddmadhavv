@@ -15,6 +15,8 @@ npm run check
   so the profile and its pinned repos fit one screen.
 - `../README.md` is generated, so edits made there are overwritten.
 
+GitHub images are cached for a few minutes. When a card changes size, rename it in `render.mjs`, so nobody sees old and new cards mixed.
+
 `.github/workflows/profile-cards.yml` runs the same steps once a day.
 
 Adapted from [KenanGain/KenanGain](https://github.com/KenanGain/KenanGain).
